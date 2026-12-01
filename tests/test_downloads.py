@@ -243,6 +243,22 @@ class SendTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(expected, update.message.reply_text.await_args.args[0])
 
 
+class CleanUrlTests(unittest.TestCase):
+    def test_url_first(self):
+        self.assertEqual(downloads.clean_url('https://tiktok.com/@u/video/1 nice'), 'https://tiktok.com/@u/video/1')
+
+    def test_url_after_text(self):
+        self.assertEqual(
+            downloads.clean_url('look at this https://tiktok.com/@u/video/1'), 'https://tiktok.com/@u/video/1'
+        )
+
+    def test_markdown_marker_is_removed(self):
+        self.assertEqual(downloads.clean_url('**https://example.com/v'), 'https://example.com/v')
+
+    def test_instagram_username_suffix_is_removed(self):
+        self.assertEqual(downloads.clean_url('https://instagram.com/reel/abc@user'), 'https://instagram.com/reel/abc')
+
+
 class VideoUtilsTimeoutTests(unittest.TestCase):
     def test_ffprobe_timeout_returns_unknown(self):
         with patch.object(video_utils.subprocess, 'run', side_effect=subprocess.TimeoutExpired('ffprobe', 30)) as run:

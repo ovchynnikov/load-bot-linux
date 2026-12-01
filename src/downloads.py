@@ -97,8 +97,10 @@ def clean_url(message_text: str) -> str:
     # Remove markdown formatting
     url = message_text.replace("**", "")
 
-    # Split by space and take the first part (the URL)
-    url = url.split()[0]
+    # Take the first word that looks like a link, so "look at this https://..." still works.
+    # If no word has http in it, fall back to the first word.
+    words = url.split()
+    url = next((word for word in words if word.startswith(("http://", "https://"))), words[0])
 
     # Remove any @username from the end of the URL only if it's an Instagram URL
     if "instagram.com" in url:
